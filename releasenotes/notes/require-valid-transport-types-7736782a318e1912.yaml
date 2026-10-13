@@ -1,0 +1,6 @@
+---
+upgrade:
+  - |
+    An appropriate ``Transport`` subclass (``RPCTransport`` or
+    ``NotificationTransport``) is strictly required according to
+    the client/server type.

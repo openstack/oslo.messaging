@@ -852,15 +852,14 @@ class TestCanSendVersion(test_utils.BaseTestCase):
         )
 
 
-class TestTransportWarning(test_utils.BaseTestCase):
-    @mock.patch('oslo_messaging.rpc.client.LOG')
-    def test_warning_when_notifier_transport(self, log):
+class TestTransportFail(test_utils.BaseTestCase):
+    def test_fail_when_notifier_transport(self):
         transport = oslo_messaging.get_notification_transport(self.conf)
-        oslo_messaging.get_rpc_client(transport, oslo_messaging.Target())
-        log.warning.assert_called_once_with(
-            "Using notification transport for RPC. Please use "
-            "get_rpc_transport to obtain an RPC transport "
-            "instance."
+        self.assertRaises(
+            TypeError,
+            oslo_messaging.get_rpc_client,
+            transport,
+            oslo_messaging.Target(),
         )
 
 

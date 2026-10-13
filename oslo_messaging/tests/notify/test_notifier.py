@@ -789,13 +789,9 @@ class TestNoOpNotifier(test_utils.BaseTestCase):
         self.assertFalse(notifier.is_enabled())
 
 
-class TestNotifierTransportWarning(test_utils.BaseTestCase):
-    @mock.patch('oslo_messaging.notify.notifier._LOG')
-    def test_warning_when_rpc_transport(self, log):
+class TestNotifierTransportFail(test_utils.BaseTestCase):
+    def test_fail_when_rpc_transport(self):
         transport = oslo_messaging.get_rpc_transport(self.conf)
-        oslo_messaging.Notifier(transport, 'test.localhost')
-        log.warning.assert_called_once_with(
-            "Using RPC transport for notifications. Please use "
-            "get_notification_transport to obtain a "
-            "notification transport instance."
+        self.assertRaises(
+            TypeError, oslo_messaging.Notifier, transport, 'test.localhost'
         )

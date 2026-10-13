@@ -639,17 +639,15 @@ class TestNotifyListener(test_utils.BaseTestCase, ListenerSetupMixin):
             )
 
 
-class TestListenerTransportWarning(test_utils.BaseTestCase):
-    @mock.patch('oslo_messaging.notify.listener.LOG')
-    def test_warning_when_rpc_transport(self, log):
+class TestListenerTransportFail(test_utils.BaseTestCase):
+    def test_fail_when_rpc_transport(self):
         transport = oslo_messaging.get_rpc_transport(self.conf)
         target = oslo_messaging.Target(topic='foo')
         endpoints = [object()]
-        oslo_messaging.get_notification_listener(
-            transport, [target], endpoints
-        )
-        log.warning.assert_called_once_with(
-            "Using RPC transport for notifications. Please use "
-            "get_notification_transport to obtain a "
-            "notification transport instance."
+        self.assertRaises(
+            TypeError,
+            oslo_messaging.get_notification_listener,
+            transport,
+            [target],
+            endpoints,
         )

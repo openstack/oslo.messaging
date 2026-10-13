@@ -484,10 +484,9 @@ class RPCClient(_BaseCallContext):
             serializer = msg_serializer.NoOpSerializer()
 
         if not isinstance(transport, msg_transport.RPCTransport):
-            LOG.warning(
-                "Using notification transport for RPC. Please use "
-                "get_rpc_transport to obtain an RPC transport "
-                "instance."
+            raise TypeError(
+                "Expected an instance of RPCTransport for transport but got "
+                f"{type(transport)}"
             )
 
         super().__init__(

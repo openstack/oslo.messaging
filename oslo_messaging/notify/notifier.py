@@ -264,10 +264,9 @@ class Notifier:
         )
 
         if not isinstance(transport, msg_transport.NotificationTransport):
-            _LOG.warning(
-                "Using RPC transport for notifications. Please use "
-                "get_notification_transport to obtain a "
-                "notification transport instance."
+            raise TypeError(
+                "Expected an instance of NotificationTransport for transport "
+                f"but got {type(transport)}"
             )
         self.transport = transport
         self.publisher_id = publisher_id
