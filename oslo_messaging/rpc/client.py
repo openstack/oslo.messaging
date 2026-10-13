@@ -16,7 +16,6 @@
 #    under the License.
 
 import abc
-import logging
 
 from oslo_config import cfg
 
@@ -35,8 +34,6 @@ __all__ = [
     'RemoteError',
     'get_rpc_client',
 ]
-
-LOG = logging.getLogger(__name__)
 
 _client_opts = [
     cfg.IntOpt(
@@ -438,7 +435,6 @@ class RPCClient(_BaseCallContext):
         retry=None,
         call_monitor_timeout=None,
         transport_options=None,
-        _manual_load=True,
     ):
         """Construct an RPC client.
 
@@ -469,17 +465,7 @@ class RPCClient(_BaseCallContext):
         :type call_monitor_timeout: int
         :param transport_options: Transport options passed to client.
         :type transport_options: TransportOptions
-        :param _manual_load: Internal use only to check if class was
-                             manually instantiated or not.
-        :type _manual_load: bool
         """
-        if _manual_load:
-            LOG.warning(
-                "Using RPCClient manually to instantiate client. "
-                "Please use get_rpc_client to obtain an RPC client "
-                "instance."
-            )
-
         if serializer is None:
             serializer = msg_serializer.NoOpSerializer()
 
@@ -680,4 +666,4 @@ def get_rpc_client(transport, target, client_cls=RPCClient, **kwargs):
     :param **kwargs: The kwargs will be passed down to the
                      client_cls constructor
     """
-    return client_cls(transport, target, _manual_load=False, **kwargs)
+    return client_cls(transport, target, **kwargs)
