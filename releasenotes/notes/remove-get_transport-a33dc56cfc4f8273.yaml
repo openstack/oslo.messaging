@@ -1,0 +1,4 @@
+---
+upgrade:
+  - |
+    The deprecated ``oslo_messaging.get_transport`` method has been removed.

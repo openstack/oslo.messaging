@@ -32,11 +32,6 @@ def get_rpc_transport(
     that utilize different drivers, different access permissions,
     message delivery, etc.
 
-    Presently, this function works exactly the same as get_transport. It's
-    use is recommended as disambiguates the intended use for the transport
-    and may in the future extend functionality related to the separation of
-    messaging backends.
-
     :param conf: the user configuration
     :type conf: cfg.ConfigOpts
     :param url: a transport URL, see :py:class:`transport.TransportURL`

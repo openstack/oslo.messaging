@@ -70,7 +70,7 @@ class TestHeartbeat(test_utils.BaseTestCase):
 
         fake_heartbeat.side_effect = heartbeat_check
 
-        transport = oslo_messaging.get_transport(
+        transport = oslo_messaging.get_rpc_transport(
             self.conf, 'kombu+memory:////'
         )
         self.addCleanup(transport.cleanup)
@@ -110,7 +110,7 @@ class TestRabbitQos(test_utils.BaseTestCase):
         self.config(
             rabbit_qos_prefetch_count=prefetch, group="oslo_messaging_rabbit"
         )
-        transport = oslo_messaging.get_transport(
+        transport = oslo_messaging.get_rpc_transport(
             self.conf, 'kombu+memory:////'
         )
         transport._driver._get_connection(purpose)
@@ -147,7 +147,7 @@ class TestRabbitDriverLoad(test_utils.BaseTestCase):
             heartbeat_timeout_threshold=60, group='oslo_messaging_rabbit'
         )
         self.messaging_conf.transport_url = self.transport_url
-        transport = oslo_messaging.get_transport(self.conf)
+        transport = oslo_messaging.get_rpc_transport(self.conf)
         self.addCleanup(transport.cleanup)
         driver = transport._driver
 
@@ -165,7 +165,7 @@ class TestRabbitDriverLoad(test_utils.BaseTestCase):
         )
         self.messaging_conf.transport_url = self.transport_url
         error = self.assertRaises(
-            DriverLoadFailure, oslo_messaging.get_transport, self.conf
+            DriverLoadFailure, oslo_messaging.get_rpc_transport, self.conf
         )
         self.assertIn(
             "rpc_conn_pool_size: 1 must be greater than or equal "
@@ -237,7 +237,7 @@ class TestRabbitDriverLoadSSL(test_utils.BaseTestCase):
     @mock.patch('kombu.connection.Connection')
     def test_driver_load(self, connection_klass, fake_ensure):
         self.config(group="oslo_messaging_rabbit", **self.options)
-        transport = oslo_messaging.get_transport(
+        transport = oslo_messaging.get_rpc_transport(
             self.conf, 'kombu+memory:////'
         )
         self.addCleanup(transport.cleanup)
@@ -274,7 +274,7 @@ class TestRabbitDriverSSLHostname(test_utils.BaseTestCase):
         self.config(
             ssl=True, ssl_ca_file='foobar', group='oslo_messaging_rabbit'
         )
-        transport = oslo_messaging.get_transport(
+        transport = oslo_messaging.get_rpc_transport(
             self.conf, 'rabbit://host1:5672,host2:5672//'
         )
         self.addCleanup(transport.cleanup)
@@ -292,7 +292,7 @@ class TestRabbitDriverSSLHostname(test_utils.BaseTestCase):
         self.config(
             ssl=True, ssl_ca_file='foobar', group='oslo_messaging_rabbit'
         )
-        transport = oslo_messaging.get_transport(
+        transport = oslo_messaging.get_rpc_transport(
             self.conf, 'rabbit://host1:5672//'
         )
         self.addCleanup(transport.cleanup)
@@ -310,7 +310,7 @@ class TestRabbitDriverSSLHostname(test_utils.BaseTestCase):
         self, connection_klass, fake_ensure
     ):
         self.config(ssl=True, group='oslo_messaging_rabbit')
-        transport = oslo_messaging.get_transport(
+        transport = oslo_messaging.get_rpc_transport(
             self.conf, 'rabbit://host1:5672,host2:5672//'
         )
         self.addCleanup(transport.cleanup)
@@ -323,7 +323,7 @@ class TestRabbitDriverSSLHostname(test_utils.BaseTestCase):
 class TestRabbitPublisher(test_utils.BaseTestCase):
     @mock.patch('kombu.messaging.Producer.publish')
     def test_send(self, fake_publish):
-        transport = oslo_messaging.get_transport(
+        transport = oslo_messaging.get_rpc_transport(
             self.conf, 'kombu+memory:////'
         )
         exchange_mock = mock.Mock()
@@ -344,7 +344,7 @@ class TestRabbitPublisher(test_utils.BaseTestCase):
 
     @mock.patch('kombu.messaging.Producer.publish')
     def test_send_with_timeout(self, fake_publish):
-        transport = oslo_messaging.get_transport(
+        transport = oslo_messaging.get_rpc_transport(
             self.conf, 'kombu+memory:////'
         )
         exchange_mock = mock.Mock()
@@ -367,7 +367,7 @@ class TestRabbitPublisher(test_utils.BaseTestCase):
 
     @mock.patch('kombu.messaging.Producer.publish')
     def test_send_declare(self, fake_publish):
-        transport = oslo_messaging.get_transport(
+        transport = oslo_messaging.get_rpc_transport(
             self.conf, 'kombu+memory:////'
         )
         exchange_mock = mock.Mock()
@@ -389,7 +389,7 @@ class TestRabbitPublisher(test_utils.BaseTestCase):
 
     @mock.patch('kombu.messaging.Producer.publish')
     def test_send_declare_precondition_failed(self, fake_publish):
-        transport = oslo_messaging.get_transport(
+        transport = oslo_messaging.get_rpc_transport(
             self.conf, 'kombu+memory:////'
         )
         exchange_mock = mock.Mock()
@@ -412,7 +412,7 @@ class TestRabbitPublisher(test_utils.BaseTestCase):
 
     @mock.patch('kombu.messaging.Producer.publish')
     def test_send_declare_precondition_failed_durable(self, fake_publish):
-        transport = oslo_messaging.get_transport(
+        transport = oslo_messaging.get_rpc_transport(
             self.conf, 'kombu+memory:////'
         )
         exchange_mock = mock.Mock()
@@ -439,7 +439,7 @@ class TestRabbitPublisher(test_utils.BaseTestCase):
         )
 
     def test_declared_queue_publisher(self):
-        transport = oslo_messaging.get_transport(
+        transport = oslo_messaging.get_rpc_transport(
             self.conf, 'kombu+memory:////'
         )
         self.addCleanup(transport.cleanup)
@@ -496,7 +496,7 @@ class TestRabbitPublisher(test_utils.BaseTestCase):
 
     def test_send_exception_remap(self):
         bad_exc = Exception("Non-oslo.messaging exception")
-        transport = oslo_messaging.get_transport(
+        transport = oslo_messaging.get_rpc_transport(
             self.conf, 'kombu+memory:////'
         )
         exchange_mock = mock.Mock()
@@ -520,7 +520,7 @@ class TestQuorumQueueWarning(test_utils.BaseTestCase):
     def _warnings(self, **overrides):
         self.config(group='oslo_messaging_rabbit', **overrides)
         with mock.patch.object(rabbit_driver.LOG, 'warning') as warning:
-            transport = oslo_messaging.get_transport(
+            transport = oslo_messaging.get_rpc_transport(
                 self.conf, 'kombu+memory:////'
             )
             self.addCleanup(transport.cleanup)
@@ -553,7 +553,7 @@ class TestQuorumQueueWarning(test_utils.BaseTestCase):
 
 class TestRabbitConsume(test_utils.BaseTestCase):
     def test_consume_timeout(self):
-        transport = oslo_messaging.get_transport(
+        transport = oslo_messaging.get_rpc_transport(
             self.conf, 'kombu+memory:////'
         )
         self.addCleanup(transport.cleanup)
@@ -577,7 +577,9 @@ class TestRabbitConsume(test_utils.BaseTestCase):
         self.assertEqual(0, int(deadline - time.time()))
 
     def test_consume_from_missing_queue(self):
-        transport = oslo_messaging.get_transport(self.conf, 'kombu+memory://')
+        transport = oslo_messaging.get_rpc_transport(
+            self.conf, 'kombu+memory://'
+        )
         self.addCleanup(transport.cleanup)
         with transport._driver._get_connection(
             driver_common.PURPOSE_LISTEN
@@ -604,7 +606,9 @@ class TestRabbitConsume(test_utils.BaseTestCase):
                 self.assertEqual(2, declare.call_count)
 
     def test_consume_from_missing_queue_with_io_error_on_redeclaration(self):
-        transport = oslo_messaging.get_transport(self.conf, 'kombu+memory://')
+        transport = oslo_messaging.get_rpc_transport(
+            self.conf, 'kombu+memory://'
+        )
         self.addCleanup(transport.cleanup)
         with transport._driver._get_connection(
             driver_common.PURPOSE_LISTEN
@@ -635,7 +639,7 @@ class TestRabbitConsume(test_utils.BaseTestCase):
                 self.assertEqual(3, declare.call_count)
 
     def test_connection_ack_have_disconnected_kombu_connection(self):
-        transport = oslo_messaging.get_transport(
+        transport = oslo_messaging.get_rpc_transport(
             self.conf, 'kombu+memory:////'
         )
         self.addCleanup(transport.cleanup)
@@ -657,7 +661,7 @@ class TestRabbitConsume(test_utils.BaseTestCase):
                 self.assertNotEqual(channel, conn.connection.channel)
 
     def test_consume_switches_host_when_disconnected(self):
-        transport = oslo_messaging.get_transport(
+        transport = oslo_messaging.get_rpc_transport(
             self.conf, 'kombu+memory:////'
         )
         self.addCleanup(transport.cleanup)
@@ -689,7 +693,7 @@ class TestRabbitConsume(test_utils.BaseTestCase):
                 mock_switch.assert_called()
 
     def test_heartbeat_check_only_on_timeout(self):
-        transport = oslo_messaging.get_transport(
+        transport = oslo_messaging.get_rpc_transport(
             self.conf, 'kombu+memory:////'
         )
         self.addCleanup(transport.cleanup)
@@ -708,7 +712,7 @@ class TestRabbitConsume(test_utils.BaseTestCase):
                 mock_hb.assert_not_called()
 
     def test_heartbeat_check_called_on_drain_events_timeout(self):
-        transport = oslo_messaging.get_transport(
+        transport = oslo_messaging.get_rpc_transport(
             self.conf, 'kombu+memory:////'
         )
         self.addCleanup(transport.cleanup)
@@ -831,7 +835,7 @@ class TestRabbitTransportURL(test_utils.BaseTestCase):
     )
     @mock.patch('oslo_messaging._drivers.impl_rabbit.Connection.reset')
     def test_transport_url(self, fake_reset, fake_ensure):
-        transport = oslo_messaging.get_transport(self.conf, self.url)
+        transport = oslo_messaging.get_rpc_transport(self.conf, self.url)
         self.addCleanup(transport.cleanup)
         driver = transport._driver
 
@@ -898,7 +902,7 @@ class TestSendReceive(test_utils.BaseTestCase):
         self.config(
             heartbeat_timeout_threshold=0, group="oslo_messaging_rabbit"
         )
-        transport = oslo_messaging.get_transport(
+        transport = oslo_messaging.get_rpc_transport(
             self.conf, 'kombu+memory:////'
         )
         self.addCleanup(transport.cleanup)
@@ -988,7 +992,7 @@ TestSendReceive.generate_scenarios()
 
 class TestPollAsync(test_utils.BaseTestCase):
     def test_poll_timeout(self):
-        transport = oslo_messaging.get_transport(
+        transport = oslo_messaging.get_rpc_transport(
             self.conf, 'kombu+memory:////'
         )
         self.addCleanup(transport.cleanup)
@@ -1001,7 +1005,7 @@ class TestPollAsync(test_utils.BaseTestCase):
 
 class TestRacyWaitForReply(test_utils.BaseTestCase):
     def test_send_receive(self):
-        transport = oslo_messaging.get_transport(
+        transport = oslo_messaging.get_rpc_transport(
             self.conf, 'kombu+memory:////'
         )
         self.addCleanup(transport.cleanup)
@@ -1220,7 +1224,7 @@ class TestRequestWireFormat(test_utils.BaseTestCase):
 
     def test_request_wire_format(self):
         self.conf.oslo_messaging_rabbit.kombu_compression = self.compression
-        transport = oslo_messaging.get_transport(
+        transport = oslo_messaging.get_rpc_transport(
             self.conf, 'kombu+memory:////'
         )
         self.addCleanup(transport.cleanup)
@@ -1366,7 +1370,7 @@ class TestReplyWireFormat(test_utils.BaseTestCase):
     def test_reply_wire_format(self):
         self.conf.oslo_messaging_rabbit.kombu_compression = self.compression
 
-        transport = oslo_messaging.get_transport(
+        transport = oslo_messaging.get_rpc_transport(
             self.conf, 'kombu+memory:////'
         )
         self.addCleanup(transport.cleanup)
@@ -1564,7 +1568,7 @@ class ConnectionLockTestCase(test_utils.BaseTestCase):
 
 class TestPollTimeoutLimit(test_utils.BaseTestCase):
     def test_poll_timeout_limit(self):
-        transport = oslo_messaging.get_transport(
+        transport = oslo_messaging.get_rpc_transport(
             self.conf, 'kombu+memory:////'
         )
         self.addCleanup(transport.cleanup)
@@ -1595,7 +1599,7 @@ class TestMsgIdCache(test_utils.BaseTestCase):
     def test_reply_wire_format(self, reject_mock):
         self.conf.oslo_messaging_rabbit.kombu_compression = None
 
-        transport = oslo_messaging.get_transport(
+        transport = oslo_messaging.get_rpc_transport(
             self.conf, 'kombu+memory:////'
         )
         self.addCleanup(transport.cleanup)

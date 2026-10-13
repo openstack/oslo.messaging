@@ -121,8 +121,7 @@ class GetTransportTestCase(test_utils.BaseTestCase):
         ),
     ]
 
-    @mock.patch('oslo_messaging.transport.LOG')
-    def test_get_transport(self, fake_logger):
+    def test_get_transport(self):
         self.messaging_conf.reset()
         self.config(control_exchange=self.control_exchange)
         if self.transport_url:
@@ -146,7 +145,7 @@ class GetTransportTestCase(test_utils.BaseTestCase):
         kwargs = dict(url=self.url)
         if self.allowed is not None:
             kwargs['allowed_remote_exmods'] = self.allowed
-        transport_ = oslo_messaging.get_transport(self.conf, **kwargs)
+        transport_ = transport._get_transport(self.conf, **kwargs)
 
         self.assertIsNotNone(transport_)
         self.assertIs(transport_.conf, self.conf)
@@ -207,7 +206,7 @@ class GetTransportSadPathTestCase(test_utils.BaseTestCase):
         ex_cls = self.ex.pop('cls')
         ex_msg_contains = self.ex.pop('msg_contains')
         ex = self.assertRaises(
-            ex_cls, oslo_messaging.get_transport, self.conf, url=self.url
+            ex_cls, transport._get_transport, self.conf, url=self.url
         )
         self.assertIn(ex_msg_contains, str(ex))
         for k, v in self.ex.items():
@@ -266,7 +265,7 @@ class TestSetDefaults(test_utils.BaseTestCase):
             _FakeDriver(self.conf)
         )
 
-        oslo_messaging.get_transport(self.conf)
+        transport._get_transport(self.conf)
 
         driver.DriverManager.assert_called_once_with(
             mock.ANY,

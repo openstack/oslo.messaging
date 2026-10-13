@@ -940,7 +940,7 @@ def main():
 
     global TRANSPORT
     if args.mode in ['rpc-server', 'rpc-client']:
-        TRANSPORT = messaging.get_transport(cfg.CONF, url=args.url)
+        TRANSPORT = messaging.get_rpc_transport(cfg.CONF, url=args.url)
     else:
         TRANSPORT = messaging.get_notification_transport(
             cfg.CONF, url=args.url

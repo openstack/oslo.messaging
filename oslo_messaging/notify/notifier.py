@@ -144,9 +144,6 @@ def get_notification_transport(conf, url=None, allowed_remote_exmods=None):
     the config file will be used.  If that URL is also absent, the same
     transport as specified in the messaging section will be used.
 
-    If a transport URL is provided, then this function works exactly the same
-    as get_transport.
-
     :param conf: the user configuration
     :type conf: cfg.ConfigOpts
     :param url: a transport URL, see :py:class:`transport.TransportURL`

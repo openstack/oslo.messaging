@@ -11,6 +11,7 @@
 #    License for the specific language governing permissions and limitations
 #    under the License.
 
+import abc
 import os
 import queue
 import time
@@ -50,16 +51,19 @@ class TestServerEndpoint:
         time.sleep(seconds)
 
 
-class TransportFixture(fixtures.Fixture):
+class TransportFixture(fixtures.Fixture, metaclass=abc.ABCMeta):
     """Fixture defined to setup the oslo_messaging transport."""
 
     def __init__(self, conf, url):
         self.conf = conf
         self.url = url
 
+    @abc.abstractmethod
+    def get_transport(self): ...
+
     def setUp(self):
         super().setUp()
-        self.transport = oslo_messaging.get_transport(self.conf, url=self.url)
+        self.transport = self.get_transport()
 
     def cleanUp(self):
         try:
@@ -76,19 +80,15 @@ class TransportFixture(fixtures.Fixture):
 class RPCTransportFixture(TransportFixture):
     """Fixture defined to setup RPC transport."""
 
-    def setUp(self):
-        super().setUp()
-        self.transport = oslo_messaging.get_rpc_transport(
-            self.conf, url=self.url
-        )
+    def get_transport(self):
+        return oslo_messaging.get_rpc_transport(self.conf, url=self.url)
 
 
 class NotificationTransportFixture(TransportFixture):
     """Fixture defined to setup notification transport."""
 
-    def setUp(self):
-        super().setUp()
-        self.transport = oslo_messaging.get_notification_transport(
+    def get_transport(self):
+        return oslo_messaging.get_notification_transport(
             self.conf, url=self.url
         )
 

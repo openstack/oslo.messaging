@@ -18,7 +18,6 @@
 
 import logging
 
-from debtcollector import removals
 from oslo_config import cfg
 from oslo_utils import netutils
 from stevedore import driver
@@ -33,7 +32,6 @@ __all__ = [
     'TransportHost',
     'TransportURL',
     'TransportOptions',
-    'get_transport',
     'set_transport_defaults',
 ]
 
@@ -235,40 +233,6 @@ def _get_transport(
         raise DriverLoadFailure(url.transport, ex)
 
     return transport_cls(mgr.driver)
-
-
-@removals.remove(message='use get_rpc_transport or get_notification_transport')
-def get_transport(conf, url=None, allowed_remote_exmods=None):
-    """A factory method for Transport objects.
-
-    This method will construct a Transport object from transport configuration
-    gleaned from the user's configuration and, optionally, a transport URL.
-
-    If a transport URL is supplied as a parameter, any transport configuration
-    contained in it takes precedence. If no transport URL is supplied, but
-    there is a transport URL supplied in the user's configuration then that
-    URL will take the place of the URL parameter. In both cases, any
-    configuration not supplied in the transport URL may be taken from
-    individual configuration parameters in the user's configuration.
-
-    An example transport URL might be::
-
-        rabbit://me:passwd@host:5672/virtual_host
-
-    and can either be passed as a string or a TransportURL object.
-
-    :param conf: the user configuration
-    :type conf: cfg.ConfigOpts
-    :param url: a transport URL, see :py:class:`transport.TransportURL`
-    :type url: str or TransportURL
-    :param allowed_remote_exmods: a list of modules which a client using this
-                                  transport will deserialize remote exceptions
-                                  from
-    :type allowed_remote_exmods: list
-    """
-    return _get_transport(
-        conf, url, allowed_remote_exmods, transport_cls=RPCTransport
-    )
 
 
 class TransportHost:
