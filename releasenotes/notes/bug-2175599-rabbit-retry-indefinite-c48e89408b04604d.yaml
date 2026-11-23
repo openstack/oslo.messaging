@@ -1,0 +1,8 @@
+---
+fixes:
+  - |
+    Fixed an issue with RabbitMQ connection retry handling (`bug 2175599
+    <https://bugs.launchpad.net/oslo.messaging/+bug/2175599>`_) where
+    ``retry=-1`` was treated as no-retry by kombu instead of indefinite
+    retry. Negative retry values are now normalized to ``None`` so that
+    connections retry indefinitely as intended.
