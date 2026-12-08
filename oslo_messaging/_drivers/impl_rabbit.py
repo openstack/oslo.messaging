@@ -850,7 +850,12 @@ class Connection:
         self.interval_start = driver_conf.rabbit_retry_interval
         self.interval_stepping = driver_conf.rabbit_retry_backoff
         self.interval_max = driver_conf.rabbit_interval_max
-        self.max_retries = retry
+        # NOTE(Max): Kombu expects max_retries=None to retry forever. In
+        # oslo.messaging -1 represents indefinite retry, so map it to None.
+        if retry is None or retry < 0:
+            self.max_retries = None
+        else:
+            self.max_retries = retry
 
         self.login_method = driver_conf.rabbit_login_method
         self.rabbit_ha_queues = driver_conf.rabbit_ha_queues

@@ -1474,6 +1474,36 @@ class RpcKombuHATestCase(test_utils.BaseTestCase):
         )
         self.assertEqual(1, mock_callback.call_count)
 
+    @mock.patch('kombu.connection.Connection.ensure_connection')
+    def test_connection_init_negative_retry(self, mock_ensure_connection):
+        url = oslo_messaging.TransportURL.parse(self.conf, None)
+        conn = rabbit_driver.Connection(
+            self.conf, url, driver_common.PURPOSE_SEND, retry=-1
+        )
+        self.assertIsNone(conn.max_retries)
+        mock_ensure_connection.assert_called_once_with(
+            errback=mock.ANY,
+            max_retries=None,
+            interval_start=mock.ANY,
+            interval_step=mock.ANY,
+            interval_max=mock.ANY,
+        )
+
+    @mock.patch('kombu.connection.Connection.ensure_connection')
+    def test_connection_init_positive_retry(self, mock_ensure_connection):
+        url = oslo_messaging.TransportURL.parse(self.conf, None)
+        conn = rabbit_driver.Connection(
+            self.conf, url, driver_common.PURPOSE_SEND, retry=5
+        )
+        self.assertEqual(5, conn.max_retries)
+        mock_ensure_connection.assert_called_once_with(
+            errback=mock.ANY,
+            max_retries=5,
+            interval_start=mock.ANY,
+            interval_step=mock.ANY,
+            interval_max=mock.ANY,
+        )
+
 
 class ConnectionLockTestCase(test_utils.BaseTestCase):
     def _thread(self, lock, sleep, heartbeat=False):
