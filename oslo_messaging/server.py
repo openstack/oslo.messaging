@@ -24,6 +24,7 @@ import threading
 import traceback
 
 import debtcollector
+import debtcollector.removals
 from oslo_config import cfg
 from oslo_service.backend import base as service_base
 from oslo_utils import eventletutils

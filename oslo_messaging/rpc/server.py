@@ -130,7 +130,7 @@ import sys
 import time
 from typing import ParamSpec, TypeVar
 
-import debtcollector
+import debtcollector.removals
 
 from oslo_messaging import _tracing as tracing
 from oslo_messaging import exceptions
