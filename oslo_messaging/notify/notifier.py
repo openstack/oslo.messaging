@@ -75,7 +75,7 @@ def _send_notification():
         '--priority',
         default="info",
         choices=("info", "audit", "warn", "error", "critical", "sample"),
-        help='Event type',
+        help='Notification priority',
     )
     parser.add_argument(
         '--driver',
