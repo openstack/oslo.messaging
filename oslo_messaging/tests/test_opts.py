@@ -15,18 +15,12 @@
 from unittest import mock
 
 import stevedore
-import testtools
 
+from oslo_messaging import opts
 from oslo_messaging import server
-
-try:
-    from oslo_messaging import opts
-except ImportError:
-    opts = None
 from oslo_messaging.tests import utils as test_utils
 
 
-@testtools.skipIf(opts is None, "Options not importable")
 class OptsTestCase(test_utils.BaseTestCase):
     def _test_list_opts(self, result):
         self.assertEqual(6, len(result))
