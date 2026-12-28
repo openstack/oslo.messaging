@@ -537,7 +537,7 @@ class RPCClient(_BaseCallContext):
         :param transport_options: additional parameters to configure the driver
                                   for example to send parameters as "mandatory"
                                   flag in RabbitMQ
-        :type transport_options: dictionary
+        :type transport_options: TransportOptions
         :param call_monitor_timeout: an optional timeout (in seconds) for
                                      active call heartbeating. If specified,
                                      requires the server to heartbeat

@@ -264,11 +264,19 @@ class TransportHost:
 
 
 class TransportOptions:
+    """Transport-specific options passed to an :class:`RPCClient`.
+
+    :param at_least_once: If ``True``, request at-least-once delivery from the
+        underlying transport driver when supported.
+    :type at_least_once: bool
+    """
+
     def __init__(self, at_least_once=False):
         self._at_least_once = at_least_once
 
     @property
     def at_least_once(self):
+        """Whether at-least-once delivery is requested."""
         return self._at_least_once
 
 

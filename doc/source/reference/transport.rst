@@ -11,6 +11,9 @@ Transport
 
 .. autoclass:: TransportHost
 
+.. autoclass:: TransportOptions
+   :members:
+
 .. autofunction:: set_transport_defaults
 
 
